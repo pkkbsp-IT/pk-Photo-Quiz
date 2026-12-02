@@ -277,7 +277,7 @@ var gameRound by remember { mutableStateOf(0) }
     val questions = remember(gameRound) { shuffleQuestionOptions(rawQuestions) }
 
     var currentIndex by remember { mutableIntStateOf(0) }
-    var score by remember { mutableIntStateOf(0) }
+    var score by remember { mutableIntStateOf(0) 
     var fiftyFiftyUsed by remember { mutableStateOf(false) }
     var hintsUsedCount by remember { mutableIntStateOf(0) }
     var removedIndices by remember { mutableStateOf(setOf<Int>()) }
