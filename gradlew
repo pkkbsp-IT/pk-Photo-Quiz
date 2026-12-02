@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-GRADLE_VERSION="8.9"
+GRADLE_VERSION="8.11.1"
 DIST_ZIP="https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
 CACHE_DIR="${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists/gradle-${GRADLE_VERSION}-bin"
 
