@@ -478,5 +478,4 @@ fun PhotoQuizScreen() {
             }
         }
     }
-}
 
