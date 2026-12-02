@@ -84,6 +84,8 @@ private fun shuffleQuestionOptions(questions: List<QuizQuestion>): List<QuizQues
     }
 }
 
+@Composable
+private fun PhotoQuizScreen() {
 var gameRound by remember { mutableStateOf(0) }
     val rawQuestions = remember {
         listOf(
