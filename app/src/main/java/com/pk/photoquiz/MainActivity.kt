@@ -86,6 +86,7 @@ private fun shuffleQuestionOptions(questions: List<QuizQuestion>): List<QuizQues
 
 fun PhotoQuizScreen() {
     var gameRound by remember { mutableStateOf(0) }
+    val rawQuestions = remember {
         listOf(
             QuizQuestion(
                 question = "कौन सी प्रजाति की चावल है?",
