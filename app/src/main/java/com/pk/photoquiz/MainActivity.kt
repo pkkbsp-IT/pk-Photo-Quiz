@@ -341,7 +341,6 @@ var gameRound by remember { mutableStateOf(0) }
             }
         }
         return
-    }
 
     val currentQuestion = questions[currentIndex]
 
