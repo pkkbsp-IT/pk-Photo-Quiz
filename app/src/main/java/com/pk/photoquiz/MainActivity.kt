@@ -71,8 +71,22 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+private fun shuffleQuestionOptions(questions: List<QuizQuestion>): List<QuizQuestion> {
+    return questions.map { q ->
+        if (q.options.size <= 1 || q.correctIndex !in q.options.indices) {
+            q
+        } else {
+            val correctText = q.options[q.correctIndex]
+            val shuffledOptions = q.options.shuffled()
+            val newCorrectIndex = shuffledOptions.indexOf(correctText).let { if (it >= 0) it else 0 }
+            q.copy(options = shuffledOptions, correctIndex = newCorrectIndex)
+        }
+    }
+}
+
 fun PhotoQuizScreen() {
-    val questions = remember {
+    var gameRound by remember { mutableStateOf(0) }
+    val rawQuestions = remember {
         listOf(
             QuizQuestion(
                 question = "कौन सी प्रजाति की चावल है?",
@@ -261,6 +275,7 @@ fun PhotoQuizScreen() {
             )
         )
     }
+    val questions = remember(gameRound) { shuffleQuestionOptions(rawQuestions) }
 
     var currentIndex by remember { mutableIntStateOf(0) }
     var score by remember { mutableIntStateOf(0) }
@@ -310,7 +325,8 @@ fun PhotoQuizScreen() {
             }
             Button(
                 onClick = {
-                    currentIndex = 0
+                    gameRound += 1
+                currentIndex = 0
                     score = 0
                     fiftyFiftyUsed = false
                     hintsUsedCount = 0
