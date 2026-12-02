@@ -3,6 +3,8 @@ package com.pk.photoquiz
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
@@ -31,11 +33,27 @@ private fun playQuizSound(isCorrect: Boolean) {
         val toneType = if (isCorrect) {
             ToneGenerator.TONE_PROP_ACK
         } else {
-            ToneGenerator.TONE_PROP_NACK
+            ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD
         }
-        val generator = ToneGenerator(AudioManager.STREAM_MUSIC, 85)
-        generator.startTone(toneType, 180)
+        val durationMs = if (isCorrect) 160 else 360
+        val generator = ToneGenerator(AudioManager.STREAM_MUSIC, 100)
+        generator.startTone(toneType, durationMs)
+        Handler(Looper.getMainLooper()).postDelayed({
+            try {
+                generator.release()
+            } catch (_: Exception) {
+            }
+        }, (durationMs + 100).toLong())
     } catch (_: Exception) {
+    }
+}
+
+private fun getResultMessage(score: Int, maxScore: Int): Pair<String, String> {
+    val percentage = if (maxScore > 0) (score * 100) / maxScore else 0
+    return when {
+        percentage >= 80 -> "Congratulations!" to "शानदार प्रदर्शन! आपकी पकड़ बेहद मज़बूत है।"
+        percentage >= 50 -> "Congratulations! Very Good!" to "बहुत बढ़िया! आपने अच्छा स्कोर हासिल किया है।"
+        else -> "Keep Trying!" to "अच्छा प्रयास रहा! अगली बार और बेहतर स्कोर करें।"
     }
 }
 
@@ -57,27 +75,32 @@ fun PhotoQuizScreen() {
     val questions = remember {
         listOf(
             QuizQuestion(
-                question = "फ़ोटो में दिख रहा मुख्य अनाज कौन-सा है?",
+                question = "कौन सी प्रजाति की चावल है?",
                 imageResId = R.drawable.quiz_1,
-                options = listOf("चावल", "गेहूँ", "मक्का", "बाजरा"),
+                options = listOf("नगरी दुबराज", "बासमती", "सोना मसूरी", "महामाया"),
                 correctIndex = 0,
-                answerNote = "सही जवाब: चावल। फ़ोटो में बर्तन से बिखरे हुए चावल के दाने दिख रहे हैं।",
+                answerNote = "सही जवाब: नगरी दुबराज। यह छत्तीसगढ़ की एक प्रसिद्ध सुगंधित चावल प्रजाति है।",
                 hints = listOf(
-                    "Hint 1: यह रसोई में रोज़ पकाया जाने वाला अनाज है।",
-                    "Hint 2: इसके दाने लंबे और हल्के रंग के हैं।",
-                    "Hint 3: सही जवाब 'चावल' है।"
+                    "Hint 1: यह छत्तीसगढ़ की एक प्रसिद्ध सुगंधित चावल की किस्म है।",
+                    "Hint 2: इसका नाम 'नगरी' क्षेत्र से जुड़ा हुआ है।",
+                    "Hint 3: सही जवाब 'नगरी दुबराज' है।"
                 )
             ),
             QuizQuestion(
-                question = "फ़ोटो में दिख रहा यह दृश्य किस स्थान का लगता है?",
+                question = "इस फोटो में किस जगह का उद्यान है?",
                 imageResId = R.drawable.quiz_2,
-                options = listOf("बगीचा / पार्क", "रेगिस्तान", "समुद्री तट", "पहाड़ी दर्रा"),
+                options = listOf(
+                    "वसुंधरा उद्यान बिलासा ताल बिलासपुर",
+                    "मैत्री बाग भिलाई",
+                    "विवेकानंद सरोवर रायपुर",
+                    "ऊर्जा पार्क रायपुर"
+                ),
                 correctIndex = 0,
-                answerNote = "सही जवाब: बगीचा / पार्क। यहाँ हरियाली, फूलों वाले पेड़, बेंच और चलने का रास्ता दिख रहा है।",
+                answerNote = "सही जवाब: वसुंधरा उद्यान बिलासा ताल बिलासपुर। फ़ोटो में उद्यान का हरियाली भरा मार्ग और दृश्य दिख रहा है।",
                 hints = listOf(
-                    "Hint 1: यहाँ बैठने के लिए बेंच और चारों तरफ़ पेड़-पौधे हैं।",
-                    "Hint 2: यह टहलने और आराम करने की जगह है।",
-                    "Hint 3: सही जवाब 'बगीचा / पार्क' है।"
+                    "Hint 1: यह उद्यान छत्तीसगढ़ के बिलासपुर क्षेत्र से जुड़ा है।",
+                    "Hint 2: इसका नाम 'वसुंधरा' और 'बिलासा ताल' से जुड़ा है।",
+                    "Hint 3: सही जवाब 'वसुंधरा उद्यान बिलासा ताल बिलासपुर' है।"
                 )
             ),
             QuizQuestion(
@@ -93,15 +116,15 @@ fun PhotoQuizScreen() {
                 )
             ),
             QuizQuestion(
-                question = "पौधे की पतली टहनी पर बैठा यह जीव क्या है?",
+                question = "फोटो में कौन सी चिड़िया है?",
                 imageResId = R.drawable.quiz_4,
-                options = listOf("छोटी चिड़िया", "छिपकली", "गिलहरी", "मेंढक"),
+                options = listOf("गौरैया", "बुलबुल", "तोता", "मैना"),
                 correctIndex = 0,
-                answerNote = "सही जवाब: छोटी चिड़िया। यह पंखों और पूँछ वाला एक छोटा पक्षी है।",
+                answerNote = "सही जवाब: गौरैया। फ़ोटो में पौधे की टहनी पर बैठी एक गौरैया दिख रही है।",
                 hints = listOf(
-                    "Hint 1: इसके पंख और चोंच साफ़ दिख रहे हैं।",
-                    "Hint 2: यह एक उड़ने वाला पक्षी है।",
-                    "Hint 3: सही जवाब 'छोटी चिड़िया' है।"
+                    "Hint 1: यह हमारे घरों और आसपास आसानी से दिखने वाली छोटी चिड़िया है।",
+                    "Hint 2: इसका रंग भूरा और स्लेटी-सफ़ेद मिला हुआ होता है।",
+                    "Hint 3: सही जवाब 'गौरैया' है।"
                 )
             ),
             QuizQuestion(
@@ -153,39 +176,39 @@ fun PhotoQuizScreen() {
                 )
             ),
             QuizQuestion(
-                question = "गहरे अंधेरे में दिख रहे ये लाल-पीले चमकते बिंदु किस चीज़ के क्लोज़-अप जैसे लग रहे हैं?",
+                question = "ये सुनहरे चमकदार एल ई डी जैसा किसकी फोटो हैं?",
                 imageResId = R.drawable.quiz_9,
-                options = listOf("एलईडी / लाइट पैटर्न", "चावल के दाने", "तारे", "रेत के कण"),
+                options = listOf("परमाणु", "एलईडी लाइट पैनल", "गैलेक्सी / तारे", "रक्त कोशिकाएँ"),
                 correctIndex = 0,
-                answerNote = "सही जवाब: एलईडी / लाइट पैटर्न। यहाँ नियमित दूरी पर चमकते लाल-पीले बिंदु दिख रहे हैं।",
+                answerNote = "सही जवाब: परमाणु। यह सूक्ष्म/इमेजिंग दृश्य में दिखने वाली परमाणु संरचना का रूप है।",
                 hints = listOf(
-                    "Hint 1: ये एक निश्चित पैटर्न में चमकते हुए बिंदु हैं।",
-                    "Hint 2: इनका रंग गहरा लाल और पीला/नारंगी है।",
-                    "Hint 3: सही जवाब 'एलईडी / लाइट पैटर्न' है।"
+                    "Hint 1: यह पदार्थ की सबसे छोटी मूल इकाई से जुड़ी छवि है।",
+                    "Hint 2: देखने में यह चमकदार एलईडी बिंदुओं जैसी लगती है, पर असल में वह नहीं है।",
+                    "Hint 3: सही जवाब 'परमाणु' है।"
                 )
             ),
             QuizQuestion(
-                question = "ऊँचे बर्फ़ीले पहाड़ और नीचे बसे घरों वाला यह दृश्य किसका है?",
+                question = "फोटो में दिख रही खूबसूरत जगह किस देश में है?",
                 imageResId = R.drawable.quiz_10,
-                options = listOf("पर्वतीय घाटी / गाँव", "रेगिस्तानी नखलिस्तान", "बंदरगाह", "जंगल का तालाब"),
+                options = listOf("स्विट्जरलैंड", "नॉर्वे", "कनाडा", "ऑस्ट्रिया"),
                 correctIndex = 0,
-                answerNote = "सही जवाब: पर्वतीय घाटी / गाँव। पीछे बर्फ़ ढकी ऊँची चोटी और सामने पारंपरिक घर दिख रहे हैं।",
+                answerNote = "सही जवाब: स्विट्जरलैंड। फ़ोटो में बर्फ़ीली चोटियों और घाटी में बसे पारंपरिक घर दिख रहे हैं।",
                 hints = listOf(
-                    "Hint 1: पीछे ऊँचा पहाड़ है जिस पर बर्फ़ दिख रही है।",
-                    "Hint 2: निचले हिस्से में घर और हरा-भरा मैदान है।",
-                    "Hint 3: सही जवाब 'पर्वतीय घाटी / गाँव' है।"
+                    "Hint 1: यह यूरोप का एक प्रसिद्ध पर्वतीय देश है जो आल्प्स पहाड़ों के लिए जाना जाता है।",
+                    "Hint 2: यहाँ की घाटियाँ, चॉकलेट और घड़ियाँ दुनिया भर में प्रसिद्ध हैं।",
+                    "Hint 3: सही जवाब 'स्विट्जरलैंड' है।"
                 )
             ),
             QuizQuestion(
-                question = "काले बैकग्राउंड में रंगीन कणों से बना यह गोलाकार रूप किस जैसा दिखता है?",
+                question = "फोटो में दिख रही प्रतिबिम्ब जैसा रंगीन पैटर्न किस प्रकृतिक कण की हैं?",
                 imageResId = R.drawable.quiz_11,
-                options = listOf("रंगीन रिंग / कण पैटर्न", "क्रिकेट गेंद", "सूरजमुखी", "घड़ी का डायल"),
+                options = listOf("न्यूट्रिनो कण", "फ़ोटॉन (प्रकाश कण)", "इलेक्ट्रॉन", "प्रोटॉन"),
                 correctIndex = 0,
-                answerNote = "सही जवाब: रंगीन रिंग / कण पैटर्न। गहरे काले बैकग्राउंड पर रंगीन कणों की गोलाकार आकृति दिख रही है।",
+                answerNote = "सही जवाब: न्यूट्रिनो कण। फ़ोटो में कण डिटेक्टर/चैंकोव रिंग जैसा रंगीन गोलाकार पैटर्न दिखाया गया है।",
                 hints = listOf(
-                    "Hint 1: बैकग्राउंड पूरा काला है और बीच में एक गोलाकार आकृति है।",
-                    "Hint 2: इसमें नीले, हरे और पीले-लाल रंग के कण दिखते हैं।",
-                    "Hint 3: सही जवाब 'रंगीन रिंग / कण पैटर्न' है।"
+                    "Hint 1: यह एक बेहद हल्का, विद्युत रूप से उदासीन (neutral) मूल कण है जो पदार्थ के आर-पार आसानी से निकल जाता है।",
+                    "Hint 2: डिटेक्टर प्रयोगों में कणों की गति और दिशा अक्सर वलय (रिंग) जैसे पैटर्न में दिखती है।",
+                    "Hint 3: सही जवाब 'न्यूट्रिनो कण' है।"
                 )
             ),
             QuizQuestion(
@@ -247,6 +270,59 @@ fun PhotoQuizScreen() {
     var activeHintText by remember { mutableStateOf<String?>(null) }
     var lastAnswerFeedback by remember { mutableStateOf<String?>(null) }
     var answeredCurrent by remember { mutableStateOf(false) }
+    var showResultScreen by remember { mutableStateOf(false) }
+
+    val maxScore = questions.size * 10
+    val isLastQuestion = currentIndex == questions.lastIndex
+
+    if (showResultScreen) {
+        val (heading, subtitle) = getResultMessage(score = score, maxScore = maxScore)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(
+                text = heading,
+                style = MaterialTheme.typography.headlineMedium
+            )
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "आपका कुल स्कोर: $score / $maxScore",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+            Button(
+                onClick = {
+                    currentIndex = 0
+                    score = 0
+                    fiftyFiftyUsed = false
+                    hintsUsedCount = 0
+                    removedIndices = emptySet()
+                    activeHintText = null
+                    lastAnswerFeedback = null
+                    answeredCurrent = false
+                    showResultScreen = false
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Dobara Khelen")
+            }
+        }
+        return
+    }
 
     val currentQuestion = questions[currentIndex]
 
@@ -255,16 +331,16 @@ fun PhotoQuizScreen() {
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
             text = "PK Photo Quiz (${currentIndex + 1}/${questions.size}) | Score: $score",
-            style = MaterialTheme.typography.titleLarge
+            style = MaterialTheme.typography.titleSmall
         )
 
         Text(
             text = currentQuestion.question,
-            style = MaterialTheme.typography.headlineSmall
+            style = MaterialTheme.typography.titleMedium
         )
 
         currentQuestion.imageResId?.let { resId ->
@@ -359,18 +435,22 @@ fun PhotoQuizScreen() {
                 ) {
                     Text(
                         text = feedback,
-                        style = MaterialTheme.typography.bodyLarge
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     Button(
                         onClick = {
-                            removedIndices = emptySet()
-                            activeHintText = null
-                            lastAnswerFeedback = null
-                            answeredCurrent = false
-                            currentIndex = (currentIndex + 1) % questions.size
+                            if (isLastQuestion) {
+                                showResultScreen = true
+                            } else {
+                                removedIndices = emptySet()
+                                activeHintText = null
+                                lastAnswerFeedback = null
+                                answeredCurrent = false
+                                currentIndex += 1
+                            }
                         }
                     ) {
-                        Text("Agla Sawal")
+                        Text(if (isLastQuestion) "Result Dekhen" else "Agla Sawal")
                     }
                 }
             }
