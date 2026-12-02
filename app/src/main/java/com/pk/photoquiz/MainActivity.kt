@@ -283,6 +283,8 @@ fun PhotoQuizScreen() {
                 .statusBarsPadding()
                 .padding(top = 36.dp)
                 .verticalScroll(rememberScrollState())
+                .statusBarsPadding()
+                .padding(top = 36.dp)
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -332,7 +334,9 @@ fun PhotoQuizScreen() {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .statusBarsPadding()
+                .padding(top = 36.dp)
+                .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
