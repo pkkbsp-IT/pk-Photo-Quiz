@@ -281,6 +281,7 @@ fun PhotoQuizScreen() {
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
+                .padding(top = 36.dp)
                 .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
