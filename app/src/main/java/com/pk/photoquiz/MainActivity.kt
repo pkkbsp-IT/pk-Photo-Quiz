@@ -25,7 +25,10 @@ data class QuizQuestion(
     val options: List<String>,
     val correctIndex: Int,
     val answerNote: String,
-    val hints: List<String>
+
+
+
+.    val hints: List<String>
 )
 
 private fun playQuizSound(isCorrect: Boolean) {
@@ -353,7 +356,12 @@ var gameRound by remember { mutableStateOf(0) }
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
                 .padding(top = 48.dp)
-                .padding(16.dp),
+ 
+
+
+
+
+              .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
@@ -366,7 +374,8 @@ var gameRound by remember { mutableStateOf(0) }
             style = MaterialTheme.typography.titleMedium
         )
 
-        currentQuestion.imageResId?.let { resId ->
+        val resId = currentQuestion.imageResId
+            if (resId != null) {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Image(
                     painter = painterResource(id = resId),
