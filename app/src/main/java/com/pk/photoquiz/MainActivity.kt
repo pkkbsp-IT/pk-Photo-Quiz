@@ -28,7 +28,7 @@ data class QuizQuestion(
 
 
 
-.    val hints: List<String>
+    val hints: List<String>
 )
 
 private fun playQuizSound(isCorrect: Boolean) {
@@ -346,6 +346,7 @@ var gameRound by remember { mutableStateOf(0) }
                 Text("Dobara Khelen")
             }
         }
+    }
     } else {
 
     val currentQuestion = questions[currentIndex]
