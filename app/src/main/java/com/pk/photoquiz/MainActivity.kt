@@ -343,7 +343,6 @@ var gameRound by remember { mutableStateOf(0) }
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Dobara Khelen")
-            }
     } else {
 
     val currentQuestion = questions[currentIndex]
