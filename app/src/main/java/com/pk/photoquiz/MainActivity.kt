@@ -324,6 +324,7 @@ var gameRound by remember { mutableStateOf(0) }
                     )
                 }
             }
+        }
             Button(
                 onClick = {
                     gameRound += 1
@@ -342,7 +343,7 @@ var gameRound by remember { mutableStateOf(0) }
                 Text("Dobara Khelen")
             }
         }
-        return
+    } else {
 
     val currentQuestion = questions[currentIndex]
 
@@ -478,6 +479,5 @@ var gameRound by remember { mutableStateOf(0) }
             }
         }
     }
-}
 }
 }
