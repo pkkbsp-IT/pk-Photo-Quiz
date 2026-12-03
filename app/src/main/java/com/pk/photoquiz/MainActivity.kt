@@ -378,7 +378,7 @@ var gameRound by remember { mutableStateOf(0) }
             if (resId != null) {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Image(
-                    painter = painterResource(id = resId),
+                    painter = painterResource(id = resId as Int),
                     contentDescription = "Quiz photo",
                     modifier = Modifier
                         .fillMaxWidth()
