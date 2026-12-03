@@ -23,7 +23,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: ./gradlew assembleDebug --refresh-dependencies --stacktrace
 
       - name: Upload APK Artifact
         if: success()
