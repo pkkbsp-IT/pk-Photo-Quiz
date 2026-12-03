@@ -450,14 +450,15 @@ var gameRound by remember { mutableStateOf(0) }
             }
         }
 
-        lastAnswerFeedback?.let { feedback ->
+        val currentFeedback = lastAnswerFeedback
+            if (currentFeedback != null) {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = feedback,
+                        text = currentFeedback,
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Button(
