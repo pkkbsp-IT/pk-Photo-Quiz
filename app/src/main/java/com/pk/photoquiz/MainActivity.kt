@@ -73,19 +73,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable
 private fun shuffleQuestionOptions(questions: List<QuizQuestion>): List<QuizQuestion> {
     return questions.map { q ->
         if (q.options.size <= 1 || q.correctIndex !in q.options.indices) {
             q
         } else {
-            val indexed = q.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
-            val newOptions = indexed.map { it.second }
-            val newCorrectIndex = indexed.indexOfFirst { it.first == q.correctIndex }
-            q.copy(
-                options = newOptions,
-                correctIndex = if (newCorrectIndex >= 0) newCorrectIndex else q.correctIndex
-            )
+            val rightAnswer = q.options[q.correctIndex]
+            val shuffledOpts = q.options.shuffled()
+            val updatedIndex = shuffledOpts.indexOf(rightAnswer).let { if (it >= 0) it else 0 }
+            q.copy(options = shuffledOpts, correctIndex = updatedIndex)
         }
     }
 }
